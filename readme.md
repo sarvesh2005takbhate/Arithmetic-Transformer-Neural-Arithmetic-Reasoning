@@ -82,15 +82,38 @@ The model predicts one output token at a time while preventing access to future 
 - Positional encoding  
 - Masked decoding  
 - Residual learning  
-- Emergent carry behavior  
 - Generalization vs memorization  
 
 
 ##  Experimental Observations
 
-- High accuracy within training number ranges  
-- Performance drops on larger unseen numbers  
-- Model learns patterns but may not perfectly generalize algorithmic reasoning  
+Main model: 1,394,319 parameters, 10 epochs, seed 42.
+
+| Set | Exact match | Digit accuracy |
+|---|---|---|
+| Test (operands of 1–5 digits, as in training) | 95.67% | 98.68% |
+| Generalization | 9.54% | 18.81% |
+
+- The model does not extrapolate to longer numbers. 4,500 of the 5,000 generalization problems have 6–8 digit operands; the other 500 are special cases with operands of at most 5 digits.
+- Each of the 10 test errors shown in the notebook is a single missed or spurious carry/borrow (e.g. `246+554` → 700 instead of 800).
+
+### Ablations
+
+| Config | Test exact match | Generalization exact match |
+|---|---|---|
+| Baseline (d_model 128, FF 512, 3+3 layers, 8 heads, dropout 0.1) | 82.60% | 8.16% |
+| Smaller (d_model 64, FF 256) | 54.14% | 4.18% |
+| Larger (d_model 256, FF 1024) | 95.85% | 9.38% |
+| 2+2 layers | 82.28% | 7.50% |
+| 4+4 layers | 82.82% | 8.12% |
+| 4 heads | 83.15% | 8.44% |
+| 16 heads | 84.76% | 8.06% |
+| Dropout 0.3 | 14.97% | 0.84% |
+| No dropout | 89.23% | 8.90% |
+
+These were run with `nn.MultiheadAttention` for 5 epochs each, as single unseeded runs, before the switch to from-scratch attention.
+
+**Takeaway:** width (d_model 64 → 256, with FF scaled alongside) mattered far more than depth or number of heads.
 
 
 ##  Limitations
