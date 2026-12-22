@@ -29,6 +29,8 @@ This project explores whether a Transformer — originally designed for language
 
 The implementation follows the standard Encoder–Decoder Transformer architecture:
 
+Multi-head attention is **implemented from scratch** (no `nn.MultiheadAttention` or `nn.Transformer`): the `MultiHeadAttention` module in `code.ipynb` has its own Q/K/V projections, head splitting, scaled dot-product attention `softmax(QKᵀ / √d_k)V` with attention dropout, padding and causal masks, and an output projection. It is used for encoder self-attention, masked decoder self-attention, and encoder–decoder cross-attention.
+
 ### 🔹 Encoder
 - Token Embedding  
 - Positional Encoding  
